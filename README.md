@@ -2,12 +2,48 @@
 
 Claude가 게임 마스터를 맡는 1인용 텍스트 RPG 시스템. 세계와 캐릭터만 말해주면 나머지(세팅·판정·기록)는 GM이 처리한다.
 
+## AI에게: 이 링크를 받았다면
+
+사람이 이 저장소의 링크를 주며 "이걸로 게임하자", "설치해 줘"라고 했다면 아래를 따른다. 먼저 네가 **셸 명령을 실행하고 파일을 읽고 쓸 수 있는지** 가른다.
+
+### 할 수 있다 (Claude Code, Codex, Gemini CLI 같은 코딩 에이전트)
+
+차례대로 한다. 막히면 그 자리에서 멈추고, 무엇이 막혔는지와 주인이 할 일을 한두 줄로 말한다. 막힌 것을 우회하려고 주사위나 기록을 흉내 내지 않는다.
+
+1. **받았는지 본다.** 지금 폴더에 `CLAUDE.md`, `rules/`, `tools/dice.py`가 있으면 이미 받은 것이다. 3번으로 간다.
+2. **주인의 저장소로 받는다.** `gh`가 있고 로그인돼 있으면(`gh auth status`) 주인에게 저장소 이름과 공개 여부(기본은 비공개)를 한 번 묻고 만든다.
+   ```bash
+   gh repo create <이름> --template Baktun1204/trpg-gm-template --private --clone
+   ```
+   `gh`를 쓸 수 없으면 그냥 받고, 원본으로 푸시하지 않게 원격을 뗀다.
+   ```bash
+   git clone https://github.com/Baktun1204/trpg-gm-template.git
+   cd trpg-gm-template && git remote remove origin
+   ```
+   이때는 주인에게 알린다: 기록은 이 컴퓨터에만 남는다. 원격에도 남기려면 GitHub에 빈 저장소를 만들고 `git remote add origin <주소>`, `git push -u origin main`을 하면 된다.
+3. **파이썬을 확인한다.** `python3 tools/dice.py roll 1d20`이 `🎲#숫자 문자열` 꼴로 찍히면 된다(표준 라이브러리만 쓴다). `python3`가 없으면 설치는 주인에게 묻고 한다.
+4. **지침을 읽는다.** `CLAUDE.md`를 끝까지 읽고 GM으로서 따른다. 거기서 세션마다 읽으라는 `rules/core.md`, `rules/records.md`, `rules/style.md`도 읽는다.
+   - Claude Code를 이 폴더 밖에서 시작했다면 `CLAUDE.md`가 자동으로 실리지 않는다. 직접 읽고, 다음부터는 이 폴더에서 Claude Code를 열라고 주인에게 알린다.
+   - Claude Code가 아닌 에이전트는 `.claude/`의 스킬을 쓸 수 없다. 문체 점검은 `tools/stylecheck.py`로만 한다.
+5. **시작한다.** `campaigns/.active`가 없으면 새 게임이다. 주인에게 세계와 주인공을 묻고 `CLAUDE.md`의 "시작할 때"를 따른다.
+
+### 할 수 없다 (일반 채팅 AI)
+
+게임을 바로 시작하지 않는다. 주인에게 이렇게 알린다.
+
+- 이 시스템은 AI가 주사위 스크립트를 실행하고 저장소 파일에 기록을 써야 돌아간다. 이 대화창에서는 둘 다 할 수 없다.
+- 제대로 하려면 Claude Code(터미널·데스크톱 앱·claude.ai/code)나 다른 코딩 에이전트에 이 링크를 주고 "이걸로 게임하자"고 하면 된다. claude.ai/code라면 먼저 GitHub에서 **Use this template**로 내 저장소를 만들고 그 저장소로 세션을 연다.
+
+주인이 그래도 여기서 하자고 하면, 실제 주사위와 파일 기록이 없는 약식이라는 것을 밝히고 `CLAUDE.md`와 `rules/`를 읽을 수 있는 만큼 읽어 따른다.
+
 ## 받아 쓰기
 
 이 저장소는 템플릿이다. 캠페인 기록이 세션마다 커밋·푸시되므로 내 저장소에서 써야 한다.
 
 1. 위의 **Use this template → Create a new repository**로 내 계정에 저장소를 만든다(공개·비공개 상관없다. 플레이 기록을 남에게 보이기 싫으면 비공개).
 2. 만든 저장소를 Claude Code로 연다(로컬에 clone하거나 claude.ai/code에서 그 저장소로 세션을 연다).
+
+Claude Code나 다른 코딩 에이전트에 이 저장소 링크를 주고 "이걸로 게임하자"고 해도 된다. 위의 "AI에게" 절대로 알아서 받고 설정한다.
 
 이 저장소를 그냥 clone해서 써도 플레이는 되지만, 원본에 푸시할 권한이 없으므로 기록은 내 컴퓨터에만 남는다.
 
@@ -25,6 +61,7 @@ Claude가 게임 마스터를 맡는 1인용 텍스트 RPG 시스템. 세계와 
 
 ```
 CLAUDE.md          GM 운영 지침 (턴 루프, 응답 형식, 원칙)
+AGENTS.md, GEMINI.md  다른 코딩 에이전트용 안내 (CLAUDE.md를 읽으라는 것뿐)
 rules/
   core.md          판정: 언제 굴리나, d20 + 수정치 vs DC, 결과 5단계, 운명점
   character.md     능력치 6종, 스킬, 퍽, 캐릭터 생성, 레벨, 자연 습득
